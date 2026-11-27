@@ -25,7 +25,10 @@ Stream your PC's system audio to another computer on the same network with studi
 - **🌐 Smart Network Detection:** Receiver binds to `0.0.0.0`, automatically detects your real local IP (filtering out VMware, VirtualBox, WSL, and VPN adapters), and provides a one-click **Copy IP** button.
 - **🖥️ Modern Borderless Dark UI & System Tray:** Includes a real-time VU meter, custom multi-resolution icon, and background **Minimize to System Tray** support with quick-action context menu.
 
-
+<br>
+<div align="center">
+  <img src="https://github.com/White-Wolf-dv/White-Wolf-dv/blob/main/Gif/55.gif"  width="550" />
+</div>
 
 ## 🚀 Quick Start
 
