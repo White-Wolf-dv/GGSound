@@ -25,18 +25,7 @@ Stream your PC's system audio to another computer on the same network with studi
 - **🌐 Smart Network Detection:** Receiver binds to `0.0.0.0`, automatically detects your real local IP (filtering out VMware, VirtualBox, WSL, and VPN adapters), and provides a one-click **Copy IP** button.
 - **🖥️ Modern Borderless Dark UI & System Tray:** Includes a real-time VU meter, custom multi-resolution icon, and background **Minimize to System Tray** support with quick-action context menu.
 
----
 
-## 📸 Screenshots
-
-> *Tip: Add screenshots of the Sender, Receiver, and Equalizer views in a `docs/` folder and link them below.*
-
-```text
-docs/receiver.png
-docs/sender.png
-```
-
----
 
 ## 🚀 Quick Start
 
@@ -111,4 +100,17 @@ GGsound includes an **Inno Setup** script (`.iss`) that packages the app, create
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — feel free to use, modify, and distribute it.
+This project is licensed under the **PolyForm Noncommercial License 1.0.0**, with additional attribution requirements.
+
+- Free for personal and non-commercial use.
+- Modification and redistribution are permitted for non-commercial purposes.
+- Commercial use, sale, or monetization is prohibited without prior written permission from the original author.
+- Proper credit to the original author must be preserved in any project using this software or any part of it.
+
+**Original Author:** White-Wolf-dv.
+
+**Original Repository:** [https://github.com/White-Wolf-dv/GGSound]
+
+See the [LICENSE](./LICENSE) file for the complete license terms and additional attribution requirements.
+
+© 2026 White-Wolf-dv. All rights reserved.
