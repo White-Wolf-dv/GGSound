@@ -47,6 +47,11 @@ Stream your PC's system audio to another computer on the same network with studi
 
 ---
 
+<br>
+<div align="center">
+  <img src="https://github.com/White-Wolf-dv/White-Wolf-dv/blob/main/Gif/56.gif" width="550" />
+</div>
+
 ## 🛠️ Build from Source
 
 ### Prerequisites
