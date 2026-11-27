@@ -1,0 +1,485 @@
+<Window x:Class="LanAudioStream.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LAN Audio Stream" Width="400" SizeToContent="Height"
+        Icon="app.ico"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+
+    <Window.Resources>
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#1E1E24"/>
+            <Setter Property="Foreground" Value="#F3F4F6"/>
+            <Setter Property="BorderBrush" Value="#2D2D36"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="#3B82F6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SmallIconButton" TargetType="Button">
+            <Setter Property="Background" Value="#1E1E24"/>
+            <Setter Property="Foreground" Value="#D1D5DB"/>
+            <Setter Property="BorderBrush" Value="#2D2D36"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="10,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2A35"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PresetButton" TargetType="Button">
+            <Setter Property="Background" Value="#1E1E26"/>
+            <Setter Property="Foreground" Value="#9CA3AF"/>
+            <Setter Property="BorderBrush" Value="#2D2D38"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2E3D"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModernToggle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Track" Width="38" Height="20" CornerRadius="10" Background="#2D2D36" Padding="2">
+                            <Ellipse x:Name="Knob" Width="16" Height="16" Fill="#9CA3AF" HorizontalAlignment="Left"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#3B82F6"/>
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Fill" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="EqVerticalSlider" TargetType="Slider">
+            <Setter Property="Orientation" Value="Vertical"/>
+            <Setter Property="Minimum" Value="-12"/>
+            <Setter Property="Maximum" Value="12"/>
+            <Setter Property="Value" Value="0"/>
+            <Setter Property="Height" Value="100"/>
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="IsMoveToPointEnabled" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid HorizontalAlignment="Center">
+                            <Border Width="4" CornerRadius="2" Background="#2A2A35" HorizontalAlignment="Center"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Opacity="0"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Opacity="0"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="14" Height="14">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse x:Name="ThumbCircle" Fill="#3B82F6" Stroke="#F9FAFB" StrokeThickness="2"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbCircle" Property="Fill" Value="#60A5FA"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModeRadioButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#9CA3AF"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="0,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3B82F6"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModernComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#1E1E24"/>
+            <Setter Property="Foreground" Value="#F3F4F6"/>
+            <Setter Property="BorderBrush" Value="#2D2D36"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Focusable="False" ClickMode="Press"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="28"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="1" Text="▾" Foreground="#9CA3AF"
+                                                           FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <TextBlock IsHitTestVisible="False"
+                                       Text="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue='انتخاب خروجی صدا...'}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="10,8,30,8" VerticalAlignment="Center"/>
+
+                            <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Background="#1A1A22" BorderBrush="#2D2D36" BorderThickness="1"
+                                        CornerRadius="8" Margin="0,4,0,0"
+                                        MinWidth="{TemplateBinding ActualWidth}" MaxWidth="{TemplateBinding ActualWidth}" MaxHeight="220">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <StackPanel IsItemsHost="True"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#E5E7EB"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Padding" Value="10,8"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemBd" Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}" CornerRadius="6" Margin="3,2">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBd" Property="Background" Value="#2D3748"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBd" Property="Background" Value="#3B82F6"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="#121216" CornerRadius="16" BorderBrush="#26262E" BorderThickness="1" Margin="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="Black"/>
+        </Border.Effect>
+
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- نوار عنوان -->
+            <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseDown">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#6B7280" Margin="0,0,8,0"/>
+                    <TextBlock Text="LAN Audio Stream" Foreground="#F9FAFB" FontSize="15" FontWeight="Bold"/>
+                    <Border Background="#14291E" CornerRadius="5" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="TCP Bit-Perfect" Foreground="#34D399" FontSize="10" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="—" Width="28" Height="28" Background="Transparent" Foreground="#9CA3AF"
+                            BorderThickness="0" Click="Minimize_Click" Cursor="Hand" ToolTip="مینیمایز به گوشه تسکبار (System Tray)"/>
+                    <Button Content="✕" Width="28" Height="28" Background="Transparent" Foreground="#EF4444"
+                            BorderThickness="0" Click="Close_Click" Cursor="Hand" ToolTip="خروج کامل"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- انتخاب حالت فرستنده / گیرنده -->
+            <Border Grid.Row="1" Background="#1A1A20" CornerRadius="10" Padding="4" Margin="0,18,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <RadioButton x:Name="RbSender" Grid.Column="0" Content="فرستنده (Sender)"
+                                 IsChecked="True" Style="{StaticResource ModeRadioButton}" Checked="Mode_Changed"/>
+                    <RadioButton x:Name="RbReceiver" Grid.Column="1" Content="گیرنده (Receiver)"
+                                 Style="{StaticResource ModeRadioButton}" Checked="Mode_Changed"/>
+                </Grid>
+            </Border>
+
+            <!-- تنظیمات -->
+            <StackPanel Grid.Row="2">
+                <!-- بخش مخصوص فرستنده: آی‌پی مقصد -->
+                <StackPanel x:Name="SenderPanel" Margin="0,0,0,12">
+                    <TextBlock Text="آی‌پی کامپیوتر گیرنده (Target IP)" Foreground="#9CA3AF" FontSize="12" Margin="2,0,0,6"/>
+                    <TextBox x:Name="TxtIp" Text="192.168.1.5" Style="{StaticResource ModernTextBox}"/>
+                </StackPanel>
+
+                <!-- بخش مخصوص گیرنده -->
+                <StackPanel x:Name="ReceiverPanel" Visibility="Collapsed">
+                    <!-- کارت نمایش آی‌پی سیستم و 0.0.0.0 -->
+                    <Border Background="#181820" BorderBrush="#2A2A35" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,6">
+                                <TextBlock Text="آی‌پی این سیستم (برای وارد کردن در فرستنده)" Foreground="#9CA3AF" FontSize="11" VerticalAlignment="Center"/>
+                                <Border Background="#14291E" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
+                                    <TextBlock Text="Bind: 0.0.0.0" Foreground="#34D399" FontSize="10" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtLocalIp" Grid.Column="0" Text="192.168.1.x"
+                                           Foreground="#F9FAFB" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Button x:Name="BtnCopyIp" Grid.Column="1" Content="کپی IP" Height="28"
+                                        Style="{StaticResource SmallIconButton}" Click="CopyIp_Click"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- انتخاب خروجی صدا -->
+                    <TextBlock Text="خروجی پخش صدا (Audio Output)" Foreground="#9CA3AF" FontSize="12" Margin="2,0,0,6"/>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="CmbOutputDevices" Grid.Column="0" Style="{StaticResource ModernComboBox}"/>
+                        <Button Grid.Column="1" Content="↻" Width="36" Margin="6,0,0,0" ToolTip="بروزرسانی لیست خروجی‌ها"
+                                Style="{StaticResource SmallIconButton}" Click="RefreshDevices_Click"/>
+                    </Grid>
+
+                    <!-- کارت اکولایزر ۵ بانده -->
+                    <Border Background="#181820" BorderBrush="#2A2A35" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonDown="EqHeader_Click">
+                                    <TextBlock x:Name="TxtEqArrow" Text="▸" Foreground="#60A5FA" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="اکولایزر ۵ بانده (Equalizer)" Foreground="#E5E7EB" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtEqState" Text="خاموش" Foreground="#6B7280" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="ChkEqEnabled" Style="{StaticResource ModernToggle}"
+                                              Checked="EqToggle_Changed" Unchecked="EqToggle_Changed"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel x:Name="EqBodyPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                                <UniformGrid Columns="5" Margin="0,0,0,12">
+                                    <Button Content="Flat" Tag="Flat" Style="{StaticResource PresetButton}" Click="EqPreset_Click"/>
+                                    <Button Content="Bass" Tag="Bass" Style="{StaticResource PresetButton}" Click="EqPreset_Click"/>
+                                    <Button Content="Vocal" Tag="Vocal" Style="{StaticResource PresetButton}" Click="EqPreset_Click"/>
+                                    <Button Content="Rock" Tag="Rock" Style="{StaticResource PresetButton}" Click="EqPreset_Click"/>
+                                    <Button Content="Treble" Tag="Treble" Style="{StaticResource PresetButton}" Click="EqPreset_Click"/>
+                                </UniformGrid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="TxtEq0" Text="0 dB" Foreground="#60A5FA" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <Slider x:Name="SldEq0" Tag="0" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/>
+                                        <TextBlock Text="60Hz" Foreground="#9CA3AF" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="TxtEq1" Text="0 dB" Foreground="#60A5FA" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <Slider x:Name="SldEq1" Tag="1" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/>
+                                        <TextBlock Text="230Hz" Foreground="#9CA3AF" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="TxtEq2" Text="0 dB" Foreground="#60A5FA" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <Slider x:Name="SldEq2" Tag="2" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/>
+                                        <TextBlock Text="910Hz" Foreground="#9CA3AF" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="3" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="TxtEq3" Text="0 dB" Foreground="#60A5FA" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <Slider x:Name="SldEq3" Tag="3" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/>
+                                        <TextBlock Text="3.6kHz" Foreground="#9CA3AF" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="4" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="TxtEq4" Text="0 dB" Foreground="#60A5FA" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <Slider x:Name="SldEq4" Tag="4" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/>
+                                        <TextBlock Text="14kHz" Foreground="#9CA3AF" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- پورت شبکه -->
+                <StackPanel Margin="0,0,0,14">
+                    <TextBlock Text="پورت شبکه (TCP Port)" Foreground="#9CA3AF" FontSize="12" Margin="2,0,0,6"/>
+                    <TextBox x:Name="TxtPort" Text="5005" Style="{StaticResource ModernTextBox}"/>
+                </StackPanel>
+
+                <!-- نمایشگر زنده سطح صدا -->
+                <Grid Margin="2,0,2,6">
+                    <TextBlock Text="سطح سیگنال صدا" Foreground="#9CA3AF" FontSize="11"/>
+                    <TextBlock x:Name="TxtFormatInfo" Text="" Foreground="#60A5FA" FontSize="10.5" HorizontalAlignment="Right"/>
+                </Grid>
+                <Border Background="#1E1E24" Height="8" CornerRadius="4" ClipToBounds="True">
+                    <Border x:Name="VuBar" HorizontalAlignment="Left" Width="0" CornerRadius="4">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#3B82F6" Offset="0"/>
+                                <GradientStop Color="#10B981" Offset="0.7"/>
+                                <GradientStop Color="#EF4444" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </Border>
+            </StackPanel>
+
+            <!-- وضعیت متنی -->
+            <TextBlock x:Name="TxtStatus" Grid.Row="3" Text="آماده به کار" Foreground="#9CA3AF"
+                       FontSize="12" HorizontalAlignment="Center" Margin="0,14,0,12" TextTrimming="CharacterEllipsis"/>
+
+            <!-- دکمه اصلی شروع / توقف -->
+            <Button x:Name="BtnToggle" Grid.Row="4" Content="شروع ارسال صدا" Height="44"
+                    Background="#3B82F6" Foreground="White" FontSize="14" FontWeight="Bold"
+                    BorderThickness="0" Cursor="Hand" Click="BtnToggle_Click">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
+    </Border>
+</Window>
