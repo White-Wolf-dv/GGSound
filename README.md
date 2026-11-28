@@ -76,15 +76,6 @@ bin/Release/net11.0-windows/win-x64/publish/
 
 ---
 
-## 📦 Creating the Windows Installer
-
-GGsound includes an **Inno Setup** script (`.iss`) that packages the app, creates desktop/startup shortcuts, and automatically configures the Windows Firewall rule for TCP port `5005` (with clean removal on uninstall).
-
-1. Run the `dotnet publish` command above.
-2. Open the `.iss` script in [Inno Setup](https://jrsoftware.org/isinfo.php).
-3. Press `Ctrl + F9` to compile the installer into the `InstallerOutput/` directory.
-
----
 
 ## 🧰 Troubleshooting
 
