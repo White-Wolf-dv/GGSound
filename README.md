@@ -49,6 +49,13 @@ Stream system audio seamlessly between **Windows PCs and Android devices** on th
 
 * **🔋 Uninterrupted Background Streaming:** Runs inside a persistent Foreground Service with `WakeLock`, low-latency `WifiLock`, and a quick-stop notification so audio never drops when your screen turns off.
 
+
+<div align="center">
+  <img src="https://github.com/White-Wolf-dv/White-Wolf-dv/blob/main/Gif/55.gif" width="500" />
+</div>
+
+
+
 ## 🚀 Quick Start
 
 ### Option A: PC → PC or PC → Android
@@ -119,6 +126,11 @@ The standalone executable will be generated in:
 bin/Release/net11.0-windows/win-x64/publish/
 
 ```
+
+<div align="center">
+  <img src="https://github.com/White-Wolf-dv/White-Wolf-dv/blob/main/Gif/56.gif" width="500" />
+</div>
+
 
 ## 🧰 Troubleshooting
 
