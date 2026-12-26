@@ -1,530 +1,983 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootFrame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_root"
-    android:fillViewport="true"
-    android:layoutDirection="rtl">
+    android:background="@color/bg_root">
 
-    <LinearLayout
+    <!-- Layer 1: Drifting Tactical Grid + CRT Scanlines -->
+    <com.whitewolf.ggsound.ui.CyberGridBackgroundView
+        android:id="@+id/cyberGridBg"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="match_parent" />
+
+    <!-- Layer 2: Scrollable Main HUD -->
+    <ScrollView
+        android:id="@+id/scrollView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:layoutDirection="rtl">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:paddingHorizontal="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="24dp">
 
-            <!-- Header -->
+            <!-- Main Chamfered HUD Shell -->
             <LinearLayout
+                android:id="@+id/hudCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:layoutDirection="ltr">
+                android:orientation="vertical"
+                android:padding="0dp">
 
+                <!-- 5dp Crisp Diagonal Hazard Stripe -->
+                <com.whitewolf.ggsound.ui.HazardStripeView
+                    android:id="@+id/hazardStripe"
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp" />
+
+                <!-- Anchored Tactical Header Bar -->
+                <LinearLayout
+                    android:id="@+id/headerBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layoutDirection="ltr"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="10dp">
+
+                    <!-- Angular Status Beacon -->
+                    <View
+                        android:id="@+id/statusDot"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:layout_marginEnd="10dp"
+                        android:importantForAccessibility="no" />
+
+                    <!-- Title Stack with Chromatic Glitch Layers -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtEyebrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.08"
+                            android:text="SYS // AUDIO LINK"
+                            android:textColor="@color/accent_yellow"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp">
+
+                                <TextView
+                                    android:id="@+id/titleGlitchCyan"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:alpha="0"
+                                    android:fontFamily="sans-serif-condensed"
+                                    android:importantForAccessibility="no"
+                                    android:letterSpacing="0.06"
+                                    android:text="GGSOUND"
+                                    android:textColor="@color/accent_cyan"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/titleGlitchCrimson"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:alpha="0"
+                                    android:fontFamily="sans-serif-condensed"
+                                    android:importantForAccessibility="no"
+                                    android:letterSpacing="0.06"
+                                    android:text="GGSOUND"
+                                    android:textColor="@color/accent_red"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/txtAppTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-condensed"
+                                    android:letterSpacing="0.06"
+                                    android:text="GGSOUND"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
+
+                            <TextView
+                                android:id="@+id/badgeProtocol"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:paddingHorizontal="6dp"
+                                android:paddingVertical="2dp"
+                                android:singleLine="true"
+                                android:text="TCP 32F"
+                                android:textColor="@color/accent_green_soft"
+                                android:textSize="9sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- 48dp Tactical FX Toggle Button -->
+                    <LinearLayout
+                        android:id="@+id/btnFxToggle"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="true"
+                        android:contentDescription="تغییر جلوه‌های بصری Sandevistan FX"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/imgFxIcon"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_cyber_fx" />
+
+                        <TextView
+                            android:id="@+id/txtFxLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="FX"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 48dp Dual Theme Toggle Button -->
+                    <LinearLayout
+                        android:id="@+id/btnThemeToggle"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:clickable="true"
+                        android:contentDescription="تغییر تم Night City و Corp Light"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/imgThemeIcon"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_cyber_theme" />
+
+                        <TextView
+                            android:id="@+id/txtThemeShort"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="NC"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Hazard Accent Rule Under Header -->
                 <View
-                    android:id="@+id/statusDot"
-                    android:layout_width="10dp"
-                    android:layout_height="10dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_dot" />
+                    android:id="@+id/headerAccentRule"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="@color/accent_yellow" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="GGSound"
-                    android:textColor="@color/text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_badge_green"
-                    android:paddingHorizontal="7dp"
-                    android:paddingVertical="2dp"
-                    android:text="TCP Bit-Perfect"
-                    android:textColor="@color/accent_green_soft"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Mode Switcher -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_segment_container"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-                <TextView
-                    android:id="@+id/btnModeReceiver"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_segment_active"
-                    android:gravity="center"
-                    android:text="گیرنده (Receiver)"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btnModeSender"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="فرستنده (Sender)"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Receiver Panel -->
-            <LinearLayout
-                android:id="@+id/receiverPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <!-- Local IP Card -->
+                <!-- Main HUD Body -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_panel"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="14dp">
 
+                    <!-- Section 01: Link Mode -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
                         android:gravity="center_vertical"
+                        android:layoutDirection="ltr"
                         android:orientation="horizontal">
 
+                        <View
+                            android:id="@+id/barSectionMode"
+                            android:layout_width="3dp"
+                            android:layout_height="11dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@color/accent_yellow" />
+
                         <TextView
+                            android:id="@+id/lblSectionMode"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="آی‌پی این گوشی (برای وارد کردن در کامپیوتر)"
+                            android:fontFamily="monospace"
+                            android:text="NET-01 // LINK MODE"
                             android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/txtModeCode"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge_green"
-                            android:paddingHorizontal="6dp"
-                            android:paddingVertical="2dp"
-                            android:text="Bind: 0.0.0.0"
-                            android:textColor="@color/accent_green_soft"
+                            android:fontFamily="monospace"
+                            android:singleLine="true"
+                            android:text="RX DOWNLINK"
+                            android:textColor="@color/accent_cyan"
                             android:textSize="10sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- Mode Switcher (48dp touch height) -->
                     <LinearLayout
+                        android:id="@+id/modeContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
+                        android:layout_marginBottom="14dp"
                         android:orientation="horizontal"
-                        android:layoutDirection="ltr">
+                        android:padding="4dp">
 
                         <TextView
-                            android:id="@+id/txtLocalIp"
+                            android:id="@+id/btnModeReceiver"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="4dp"
                             android:layout_weight="1"
-                            android:text="192.168.1.x"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/btnRefreshIp"
-                            android:layout_width="34dp"
-                            android:layout_height="30dp"
-                            android:layout_marginEnd="6dp"
-                            android:background="@drawable/bg_btn_small"
+                            android:clickable="true"
+                            android:focusable="true"
                             android:gravity="center"
-                            android:text="↻"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:id="@+id/btnCopyIp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="30dp"
-                            android:background="@drawable/bg_btn_small"
-                            android:gravity="center"
-                            android:paddingHorizontal="12dp"
-                            android:text="کپی IP"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- 5-Band Equalizer Card -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_panel"
-                    android:orientation="vertical"
-                    android:padding="12dp">
-
-                    <LinearLayout
-                        android:id="@+id/eqHeader"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/txtEqArrow"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:text="▸"
-                            android:textColor="@color/accent_blue_light"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="اکولایزر ۵ بانده (Equalizer)"
+                            android:text="گیرنده (Receiver)"
                             android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/txtEqState"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            android:text="خاموش"
-                            android:textColor="@color/text_muted"
-                            android:textSize="11sp" />
-
-                        <androidx.appcompat.widget.SwitchCompat
-                            android:id="@+id/switchEq"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:id="@+id/btnModeSender"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:text="فرستنده (Sender)"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- Receiver Panel -->
                     <LinearLayout
-                        android:id="@+id/eqBodyPanel"
+                        android:id="@+id/receiverPanel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:orientation="vertical">
+
+                        <!-- Local IP Endpoint Card -->
+                        <LinearLayout
+                            android:id="@+id/localIpCard"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:layoutDirection="ltr"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/lblLocalHost"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="monospace"
+                                    android:text="NET-02 // LOCAL HOST"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/badgeBind"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:paddingHorizontal="6dp"
+                                    android:paddingVertical="2dp"
+                                    android:singleLine="true"
+                                    android:text="BIND: 0.0.0.0"
+                                    android:textColor="@color/accent_green_soft"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/lblLocalIpHint"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="آی‌پی این گوشی برای وارد کردن در کامپیوتر"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:gravity="center_vertical"
+                                android:layoutDirection="ltr"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/txtLocalIp"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="monospace"
+                                    android:singleLine="true"
+                                    android:text="192.168.1.x"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="17sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/btnRefreshIp"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
+                                    android:layout_marginEnd="6dp"
+                                    android:clickable="true"
+                                    android:contentDescription="بروزرسانی آی‌پی محلی"
+                                    android:focusable="true"
+                                    android:padding="13dp"
+                                    android:scaleType="fitCenter"
+                                    android:src="@drawable/ic_cyber_refresh" />
+
+                                <TextView
+                                    android:id="@+id/btnCopyIp"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="48dp"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center"
+                                    android:minWidth="82dp"
+                                    android:paddingHorizontal="14dp"
+                                    android:text="کپی IP"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- 5-Band Equalizer Module -->
+                        <LinearLayout
+                            android:id="@+id/eqCard"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp">
+
+                            <LinearLayout
+                                android:id="@+id/eqHeader"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:minHeight="48dp"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:id="@+id/imgEqArrow"
+                                    android:layout_width="16dp"
+                                    android:layout_height="16dp"
+                                    android:layout_marginEnd="8dp"
+                                    android:importantForAccessibility="no"
+                                    android:rotation="90"
+                                    android:src="@drawable/ic_cyber_chevron" />
+
+                                <!-- Kept hidden to preserve ViewBinding ID compatibility -->
+                                <TextView
+                                    android:id="@+id/txtEqArrow"
+                                    android:layout_width="0dp"
+                                    android:layout_height="0dp"
+                                    android:text="▸"
+                                    android:visibility="gone" />
+
+                                <TextView
+                                    android:id="@+id/lblEqTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="6dp"
+                                    android:text="اکولایزر ۵ بانده"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/lblEqCode"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="monospace"
+                                    android:text="DSP-05"
+                                    android:textColor="@color/accent_cyan"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/txtEqState"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="8dp"
+                                    android:text="خاموش"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+
+                                <androidx.appcompat.widget.SwitchCompat
+                                    android:id="@+id/switchEq"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="48dp"
+                                    android:contentDescription="فعال یا غیرفعال کردن اکولایزر" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/eqBodyPanel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:layout_marginBottom="8dp"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <!-- 5 Presets (48dp height for touch safety) -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="10dp"
+                                    android:layoutDirection="ltr"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/btnPresetFlat"
+                                        android:layout_width="0dp"
+                                        android:layout_height="48dp"
+                                        android:layout_marginEnd="4dp"
+                                        android:layout_weight="1"
+                                        android:clickable="true"
+                                        android:focusable="true"
+                                        android:fontFamily="monospace"
+                                        android:gravity="center"
+                                        android:minHeight="48dp"
+                                        android:text="FLAT"
+                                        android:textColor="@color/text_secondary"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/btnPresetBass"
+                                        android:layout_width="0dp"
+                                        android:layout_height="48dp"
+                                        android:layout_marginEnd="4dp"
+                                        android:layout_weight="1"
+                                        android:clickable="true"
+                                        android:focusable="true"
+                                        android:fontFamily="monospace"
+                                        android:gravity="center"
+                                        android:minHeight="48dp"
+                                        android:text="BASS"
+                                        android:textColor="@color/text_secondary"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/btnPresetVocal"
+                                        android:layout_width="0dp"
+                                        android:layout_height="48dp"
+                                        android:layout_marginEnd="4dp"
+                                        android:layout_weight="1"
+                                        android:clickable="true"
+                                        android:focusable="true"
+                                        android:fontFamily="monospace"
+                                        android:gravity="center"
+                                        android:minHeight="48dp"
+                                        android:text="VOCAL"
+                                        android:textColor="@color/text_secondary"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/btnPresetRock"
+                                        android:layout_width="0dp"
+                                        android:layout_height="48dp"
+                                        android:layout_marginEnd="4dp"
+                                        android:layout_weight="1"
+                                        android:clickable="true"
+                                        android:focusable="true"
+                                        android:fontFamily="monospace"
+                                        android:gravity="center"
+                                        android:minHeight="48dp"
+                                        android:text="ROCK"
+                                        android:textColor="@color/text_secondary"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/btnPresetTreble"
+                                        android:layout_width="0dp"
+                                        android:layout_height="48dp"
+                                        android:layout_weight="1"
+                                        android:clickable="true"
+                                        android:focusable="true"
+                                        android:fontFamily="monospace"
+                                        android:gravity="center"
+                                        android:minHeight="48dp"
+                                        android:text="TREB"
+                                        android:textColor="@color/text_secondary"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <!-- 5 Horizontal Touch-Friendly Sliders (48dp row height) -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layoutDirection="ltr"
+                                    android:orientation="vertical">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="48dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:id="@+id/lblFreq0" android:layout_width="48dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="60Hz" android:textColor="@color/text_secondary" android:textSize="11sp" />
+                                        <SeekBar android:id="@+id/seekEq0" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:max="240" android:progress="120" android:progressDrawable="@drawable/cyber_seek_track" android:splitTrack="false" android:thumb="@drawable/cyber_seek_thumb" />
+                                        <TextView android:id="@+id/txtEq0" android:layout_width="50dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_cyan" android:textSize="11sp" android:textStyle="bold" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="48dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:id="@+id/lblFreq1" android:layout_width="48dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="230Hz" android:textColor="@color/text_secondary" android:textSize="11sp" />
+                                        <SeekBar android:id="@+id/seekEq1" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:max="240" android:progress="120" android:progressDrawable="@drawable/cyber_seek_track" android:splitTrack="false" android:thumb="@drawable/cyber_seek_thumb" />
+                                        <TextView android:id="@+id/txtEq1" android:layout_width="50dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_cyan" android:textSize="11sp" android:textStyle="bold" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="48dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:id="@+id/lblFreq2" android:layout_width="48dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="910Hz" android:textColor="@color/text_secondary" android:textSize="11sp" />
+                                        <SeekBar android:id="@+id/seekEq2" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:max="240" android:progress="120" android:progressDrawable="@drawable/cyber_seek_track" android:splitTrack="false" android:thumb="@drawable/cyber_seek_thumb" />
+                                        <TextView android:id="@+id/txtEq2" android:layout_width="50dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_cyan" android:textSize="11sp" android:textStyle="bold" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="48dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:id="@+id/lblFreq3" android:layout_width="48dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="3.6kHz" android:textColor="@color/text_secondary" android:textSize="11sp" />
+                                        <SeekBar android:id="@+id/seekEq3" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:max="240" android:progress="120" android:progressDrawable="@drawable/cyber_seek_track" android:splitTrack="false" android:thumb="@drawable/cyber_seek_thumb" />
+                                        <TextView android:id="@+id/txtEq3" android:layout_width="50dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_cyan" android:textSize="11sp" android:textStyle="bold" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="48dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:id="@+id/lblFreq4" android:layout_width="48dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="14kHz" android:textColor="@color/text_secondary" android:textSize="11sp" />
+                                        <SeekBar android:id="@+id/seekEq4" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:max="240" android:progress="120" android:progressDrawable="@drawable/cyber_seek_track" android:splitTrack="false" android:thumb="@drawable/cyber_seek_thumb" />
+                                        <TextView android:id="@+id/txtEq4" android:layout_width="50dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_cyan" android:textSize="11sp" android:textStyle="bold" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Sender Panel -->
+                    <LinearLayout
+                        android:id="@+id/senderPanel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:visibility="gone">
 
-                        <!-- Presets -->
                         <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="6dp"
+                            android:gravity="center_vertical"
+                            android:layoutDirection="ltr"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:id="@+id/barSectionTarget"
+                                android:layout_width="3dp"
+                                android:layout_height="10dp"
+                                android:layout_marginEnd="6dp"
+                                android:background="@color/accent_cyan" />
+
+                            <TextView
+                                android:id="@+id/lblSectionTarget"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:text="NET-02 // TARGET IP"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/lblTargetIpFa"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="آی‌پی کامپیوتر مقصد"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <EditText
+                            android:id="@+id/editTargetIp"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginBottom="12dp"
+                            android:digits="0123456789."
+                            android:fontFamily="monospace"
+                            android:hint="192.168.1.5"
+                            android:importantForAutofill="no"
+                            android:inputType="phone"
+                            android:layoutDirection="ltr"
+                            android:paddingHorizontal="12dp"
+                            android:singleLine="true"
+                            android:text="192.168.1.5"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="6dp"
+                            android:gravity="center_vertical"
+                            android:layoutDirection="ltr"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:id="@+id/barSectionSource"
+                                android:layout_width="3dp"
+                                android:layout_height="10dp"
+                                android:layout_marginEnd="6dp"
+                                android:background="@color/accent_cyan" />
+
+                            <TextView
+                                android:id="@+id/lblSectionSource"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:text="SRC-01 // AUDIO SOURCE"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/lblSourceFa"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="منبع صدا"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/sourceContainer"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="12dp"
                             android:orientation="horizontal"
-                            android:layoutDirection="ltr">
+                            android:padding="4dp">
 
                             <TextView
-                                android:id="@+id/btnPresetFlat"
+                                android:id="@+id/btnSourceInternal"
                                 android:layout_width="0dp"
-                                android:layout_height="30dp"
+                                android:layout_height="48dp"
                                 android:layout_marginEnd="4dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/bg_btn_small"
+                                android:clickable="true"
+                                android:focusable="true"
                                 android:gravity="center"
-                                android:text="Flat"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
+                                android:text="صدای داخلی گوشی"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/btnPresetBass"
+                                android:id="@+id/btnSourceMic"
                                 android:layout_width="0dp"
-                                android:layout_height="30dp"
-                                android:layout_marginEnd="4dp"
+                                android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/bg_btn_small"
+                                android:clickable="true"
+                                android:focusable="true"
                                 android:gravity="center"
-                                android:text="Bass"
+                                android:text="میکروفون گوشی"
                                 android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/btnPresetVocal"
-                                android:layout_width="0dp"
-                                android:layout_height="30dp"
-                                android:layout_marginEnd="4dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_btn_small"
-                                android:gravity="center"
-                                android:text="Vocal"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/btnPresetRock"
-                                android:layout_width="0dp"
-                                android:layout_height="30dp"
-                                android:layout_marginEnd="4dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_btn_small"
-                                android:gravity="center"
-                                android:text="Rock"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/btnPresetTreble"
-                                android:layout_width="0dp"
-                                android:layout_height="30dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_btn_small"
-                                android:gravity="center"
-                                android:text="Treble"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
+                    </LinearLayout>
 
-                        <!-- 5 Horizontal Sliders (clean & touch-friendly on mobile) -->
+                    <!-- TCP Port -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:gravity="center_vertical"
+                        android:layoutDirection="ltr"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/barSectionPort"
+                            android:layout_width="3dp"
+                            android:layout_height="10dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@color/accent_yellow" />
+
+                        <TextView
+                            android:id="@+id/lblSectionPort"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="PORT-01 // TCP PORT"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/lblPortFa"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="پورت شبکه"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <EditText
+                        android:id="@+id/editPort"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginBottom="14dp"
+                        android:fontFamily="monospace"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:layoutDirection="ltr"
+                        android:paddingHorizontal="12dp"
+                        android:singleLine="true"
+                        android:text="5005"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <!-- Live 20-Segment Tactical VU Meter Card -->
+                    <LinearLayout
+                        android:id="@+id/vuCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:layoutDirection="ltr"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="10dp">
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layoutDirection="ltr">
+                            android:layout_marginBottom="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                            <!-- Band 0: 60Hz -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
+                            <TextView
+                                android:id="@+id/lblSigPrefix"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal"
-                                android:layout_marginBottom="4dp">
-                                <TextView android:layout_width="46dp" android:layout_height="wrap_content" android:text="60Hz" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                                <SeekBar android:id="@+id/seekEq0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="240" android:progress="120" />
-                                <TextView android:id="@+id/txtEq0" android:layout_width="46dp" android:layout_height="wrap_content" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_blue_light" android:textSize="11sp" />
-                            </LinearLayout>
+                                android:fontFamily="monospace"
+                                android:text="SIG-20 // "
+                                android:textColor="@color/text_secondary"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
 
-                            <!-- Band 1: 230Hz -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
+                            <TextView
+                                android:id="@+id/txtTelemetryBadge"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal"
-                                android:layout_marginBottom="4dp">
-                                <TextView android:layout_width="46dp" android:layout_height="wrap_content" android:text="230Hz" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                                <SeekBar android:id="@+id/seekEq1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="240" android:progress="120" />
-                                <TextView android:id="@+id/txtEq1" android:layout_width="46dp" android:layout_height="wrap_content" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_blue_light" android:textSize="11sp" />
-                            </LinearLayout>
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:text="STANDBY"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
 
-                            <!-- Band 2: 910Hz -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
+                            <TextView
+                                android:id="@+id/txtFormatInfo"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal"
-                                android:layout_marginBottom="4dp">
-                                <TextView android:layout_width="46dp" android:layout_height="wrap_content" android:text="910Hz" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                                <SeekBar android:id="@+id/seekEq2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="240" android:progress="120" />
-                                <TextView android:id="@+id/txtEq2" android:layout_width="46dp" android:layout_height="wrap_content" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_blue_light" android:textSize="11sp" />
-                            </LinearLayout>
-
-                            <!-- Band 3: 3.6kHz -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal"
-                                android:layout_marginBottom="4dp">
-                                <TextView android:layout_width="46dp" android:layout_height="wrap_content" android:text="3.6kHz" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                                <SeekBar android:id="@+id/seekEq3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="240" android:progress="120" />
-                                <TextView android:id="@+id/txtEq3" android:layout_width="46dp" android:layout_height="wrap_content" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_blue_light" android:textSize="11sp" />
-                            </LinearLayout>
-
-                            <!-- Band 4: 14kHz -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-                                <TextView android:layout_width="46dp" android:layout_height="wrap_content" android:text="14kHz" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                                <SeekBar android:id="@+id/seekEq4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:max="240" android:progress="120" />
-                                <TextView android:id="@+id/txtEq4" android:layout_width="46dp" android:layout_height="wrap_content" android:gravity="end" android:text="0 dB" android:textColor="@color/accent_blue_light" android:textSize="11sp" />
-                            </LinearLayout>
+                                android:fontFamily="monospace"
+                                android:singleLine="true"
+                                android:text=""
+                                android:textColor="@color/accent_cyan"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
+
+                        <!-- Zero-Relayout 20-Segment Hardware-Accelerated VU Meter -->
+                        <com.whitewolf.ggsound.ui.CyberVuMeterView
+                            android:id="@+id/vuMeter"
+                            android:layout_width="match_parent"
+                            android:layout_height="18dp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/lblDbLow"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:text="-48dB"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="9sp" />
+
+                            <TextView
+                                android:id="@+id/lblDbMid"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:text="-18dB"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="9sp" />
+
+                            <TextView
+                                android:id="@+id/txtPeakReadout"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:gravity="end"
+                                android:text="PK 00%"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="9sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Status Text (proper RTL isolation) -->
+                    <TextView
+                        android:id="@+id/txtStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:gravity="center"
+                        android:text="آماده به کار"
+                        android:textColor="@color/text_secondary"
+                        android:textDirection="rtl"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+
+                    <!-- Primary Start / Stop Hazard CTA (52dp touch target) -->
+                    <TextView
+                        android:id="@+id/btnToggle"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="شروع دریافت صدا"
+                        android:textColor="@color/accent_yellow_ink"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <!-- Footer Micro Telemetry Line -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layoutDirection="ltr"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/lblFooterBrand"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="GGSOUND // EDGERUNNERS HUD"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/txtThemeLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="NIGHT CITY"
+                            android:textColor="@color/accent_yellow"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- Sender Panel -->
-            <LinearLayout
-                android:id="@+id/senderPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:text="آی‌پی کامپیوتر گیرنده (Target IP)"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <EditText
-                    android:id="@+id/editTargetIp"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_input"
-                    android:hint="192.168.1.5"
-                    android:inputType="text"
-                    android:layoutDirection="ltr"
-                    android:paddingHorizontal="12dp"
-                    android:text="192.168.1.5"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_muted"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:text="منبع صدا (Audio Source)"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_segment_container"
-                    android:orientation="horizontal"
-                    android:padding="4dp">
-
-                    <TextView
-                        android:id="@+id/btnSourceInternal"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_segment_active"
-                        android:gravity="center"
-                        android:text="صدای داخلی گوشی"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/btnSourceMic"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="میکروفون گوشی"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- TCP Port -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:text="پورت شبکه (TCP Port)"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-
-            <EditText
-                android:id="@+id/editPort"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginBottom="14dp"
-                android:background="@drawable/bg_input"
-                android:inputType="number"
-                android:layoutDirection="ltr"
-                android:paddingHorizontal="12dp"
-                android:text="5005"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-
-            <!-- Live Signal Level -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="سطح سیگنال صدا"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/txtFormatInfo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layoutDirection="ltr"
-                    android:text=""
-                    android:textColor="@color/accent_blue_light"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <FrameLayout
-                android:id="@+id/vuContainer"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:background="@drawable/bg_input"
-                android:layoutDirection="ltr">
-
-                <View
-                    android:id="@+id/vuBar"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_vu_fill" />
-            </FrameLayout>
-
-            <!-- Status Text -->
-            <TextView
-                android:id="@+id/txtStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="14dp"
-                android:gravity="center"
-                android:text="آماده به کار"
-                android:textColor="@color/text_secondary"
-                android:textSize="12.5sp" />
-
-            <!-- Start / Stop Toggle Button -->
-            <TextView
-                android:id="@+id/btnToggle"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_btn_primary"
-                android:gravity="center"
-                android:text="شروع دریافت صدا"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
         </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <!-- Layer 3: Non-Interactive Diagonal Sandevistan Sweep Overlay -->
+    <com.whitewolf.ggsound.ui.SandevistanSweepView
+        android:id="@+id/sandySweep"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>

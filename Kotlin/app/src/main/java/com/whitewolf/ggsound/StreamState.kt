@@ -21,6 +21,7 @@ object StreamState {
 
     @Volatile
     var eqEnabled: Boolean = false
+        private set
 
     val eqGains: FloatArray = floatArrayOf(0f, 0f, 0f, 0f, 0f)
 
@@ -31,6 +32,7 @@ object StreamState {
         _uiState.value = transform(_uiState.value)
     }
 
+    @JvmName("applyEqEnabled")
     fun setEqEnabled(enabled: Boolean) {
         eqEnabled = enabled
         activeEqualizer?.isEnabled = enabled
