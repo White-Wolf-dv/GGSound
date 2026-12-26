@@ -4,6 +4,13 @@
     <AssemblyName>GGSound</AssemblyName>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows</TargetFramework>
+    <Version>3.0.0</Version>
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
+    <FileVersion>3.0.0.0</FileVersion>
+    <Product>GGSound</Product>
+    <Authors>White-Wolf-dv</Authors>
+    <Description>Bit-Perfect Real-Time LAN Audio Streaming (Edgerunners HUD)</Description>
+    <Copyright>© 2026 White-Wolf-dv</Copyright>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>

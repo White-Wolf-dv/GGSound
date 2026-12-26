@@ -9,13 +9,16 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Forms = System.Windows.Forms;
 using Application = System.Windows.Application;
 using Clipboard = System.Windows.Clipboard;
-using WpfColor = System.Windows.Media.Color;
+using Control = System.Windows.Controls.Control;
+using WpfRectangle = System.Windows.Shapes.Rectangle;
 
 namespace LanAudioStream;
 
@@ -34,6 +37,19 @@ public partial class MainWindow : Window
     private bool _isRunning;
     private volatile bool _isWindowVisible = true;
     private long _lastVuUpdateTick;
+    private int _copyResetVersion;
+
+    // Edgerunners HUD Theme, FX & Zero-Layout-Thrash 20-Segment VU
+    private bool _isLightTheme;
+    private bool _fxEnabled = true;
+    private const int VuSegmentCount = 20;
+    private readonly WpfRectangle[] _vuSegments = new WpfRectangle[VuSegmentCount];
+    private readonly ScaleTransform[] _vuSegmentScales = new ScaleTransform[VuSegmentCount];
+    private readonly DispatcherTimer _vuDecayTimer;
+    private float _vuTargetPeak;
+    private float _vuDisplayLevel;
+    private float _vuPeakHold;
+    private int _vuPeakHoldTicks;
 
 
     private TcpClient? _tcpClient;
@@ -62,9 +78,127 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        _vuDecayTimer = new DispatcherTimer(DispatcherPriority.Render)
+        {
+            Interval = TimeSpan.FromMilliseconds(33)
+        };
+        _vuDecayTimer.Tick += VuDecayTimer_Tick;
+
+        InitializeVuSegments();
+        var prefs = CyberMotion.LoadPreferences();
+        _isLightTheme = prefs.IsLightTheme;
+        _fxEnabled = prefs.FxEnabled;
+        ApplyTheme(_isLightTheme, animate: false);
+        ApplyFxButtonState();
+
+        Loaded += (_, _) =>
+        {
+            CyberMotion.StartGridDrift(GridDriftTx, _fxEnabled);
+            TriggerSandevistanPulse();
+        };
+
         InitializeTrayIcon();
         LoadLocalIpAddress();
         LoadOutputDevices();
+    }
+
+    private void InitializeVuSegments()
+    {
+        VuSegmentsGrid.Children.Clear();
+        for (int i = 0; i < VuSegmentCount; i++)
+        {
+            var scale = new ScaleTransform(1.0, 1.0);
+            var seg = new WpfRectangle
+            {
+                Margin = new Thickness(1.2, 0, 1.2, 0),
+                Opacity = 0.20,
+                RenderTransformOrigin = new System.Windows.Point(0.5, 1.0),
+                RenderTransform = scale
+            };
+            seg.SetResourceReference(Shape.FillProperty, "HudVuDim");
+            _vuSegments[i] = seg;
+            _vuSegmentScales[i] = scale;
+            VuSegmentsGrid.Children.Add(seg);
+        }
+    }
+
+    private void ApplyTheme(bool isLight, bool animate)
+    {
+        _isLightTheme = isLight;
+        var merged = Application.Current.Resources.MergedDictionaries;
+        merged.Clear();
+        merged.Add(new ResourceDictionary
+        {
+            Source = new Uri(isLight ? "Themes/CorpLight.xaml" : "Themes/NightCity.xaml", UriKind.Relative)
+        });
+
+        TxtThemeLabel.Text = isLight ? "CORP LIGHT" : "NIGHT CITY";
+        TxtThemeLabel.SetResourceReference(TextBlock.ForegroundProperty, isLight ? "HudText" : "HudYellow");
+        RenderVuSegments(_vuDisplayLevel, _vuPeakHold);
+        UpdateStatusAndEqBrushes();
+        if (animate) TriggerSandevistanPulse();
+    }
+
+    private void ApplyFxButtonState()
+    {
+        BtnFxToggle.Opacity = _fxEnabled ? 1.0 : 0.55;
+        if (_fxEnabled)
+        {
+            BtnFxToggle.SetResourceReference(Control.ForegroundProperty, "HudCyan");
+            BtnFxToggle.SetResourceReference(Control.BorderBrushProperty, "HudCyan");
+            if (_isWindowVisible) CyberMotion.StartGridDrift(GridDriftTx, true);
+        }
+        else
+        {
+            BtnFxToggle.SetResourceReference(Control.ForegroundProperty, "HudHeaderBarMuted");
+            BtnFxToggle.BorderBrush = System.Windows.Media.Brushes.Transparent;
+            CyberMotion.StopGridDrift(GridDriftTx);
+        }
+    }
+
+    private void TriggerSandevistanPulse()
+    {
+        if (!_isWindowVisible) return;
+        CyberMotion.AnimateSandevistanSweep(SandySweep, SandySweepTx, ActualWidth, _fxEnabled);
+        CyberMotion.AnimateGlitchTitle(TitleGlitchCyan, TitleCyanTx, TitleGlitchCrimson, TitleCrimsonTx, TitleBaseTx, _fxEnabled);
+    }
+
+    private void ThemeToggle_Click(object sender, RoutedEventArgs e)
+    {
+        ApplyTheme(!_isLightTheme, animate: true);
+        CyberMotion.SavePreferences(new UiPreferences(_isLightTheme, _fxEnabled));
+    }
+
+    private void FxToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _fxEnabled = !_fxEnabled;
+        ApplyFxButtonState();
+        CyberMotion.SavePreferences(new UiPreferences(_isLightTheme, _fxEnabled));
+        if (_fxEnabled) TriggerSandevistanPulse();
+    }
+
+    private void UpdateStatusAndEqBrushes()
+    {
+        TxtEqState.SetResourceReference(TextBlock.ForegroundProperty, _eqEnabled ? "HudLime" : "HudMuted");
+        if (_isRunning)
+        {
+            BtnToggle.SetResourceReference(Control.BackgroundProperty, "HudCtaRunBg");
+            BtnToggle.SetResourceReference(Control.ForegroundProperty, "HudCtaRunFg");
+            BtnToggle.SetResourceReference(Control.BorderBrushProperty, "HudCtaRunBorder");
+            StatusDot.SetResourceReference(Shape.FillProperty, "HudLime");
+            TxtTelemetryBadge.Text = "LIVE TCP";
+            TxtTelemetryBadge.SetResourceReference(TextBlock.ForegroundProperty, "HudLime");
+        }
+        else
+        {
+            BtnToggle.SetResourceReference(Control.BackgroundProperty, "HudCtaIdleBg");
+            BtnToggle.SetResourceReference(Control.ForegroundProperty, "HudCtaIdleFg");
+            BtnToggle.SetResourceReference(Control.BorderBrushProperty, "HudCtaIdleBorder");
+            StatusDot.SetResourceReference(Shape.FillProperty, "HudStatusIdle");
+            TxtTelemetryBadge.Text = "STANDBY";
+            TxtTelemetryBadge.SetResourceReference(TextBlock.ForegroundProperty, "HudMuted");
+        }
     }
 
     private void InitializeTrayIcon()
@@ -99,7 +233,7 @@ public partial class MainWindow : Window
         _trayIcon = new Forms.NotifyIcon
         {
             Icon = appIcon ?? SystemIcons.Application,
-            Text = "LAN Audio Stream",
+            Text = "GGSound",
             Visible = true,
             ContextMenuStrip = menu
         };
@@ -120,6 +254,8 @@ public partial class MainWindow : Window
     private void MinimizeToTray()
     {
         _isWindowVisible = false;
+        _vuDecayTimer.Stop();
+        CyberMotion.StopGridDrift(GridDriftTx);
         Hide();
         ShowInTaskbar = false;
 
@@ -128,7 +264,7 @@ public partial class MainWindow : Window
             _shownTrayTipOnce = true;
             _trayIcon.ShowBalloonTip(
                 2000,
-                "LAN Audio Stream",
+                "GGSound",
                 "برنامه در پس‌زمینه (گوشه تسکبار) فعال است. برای باز کردن روی آیکون کلیک کنید.",
                 Forms.ToolTipIcon.Info);
         }
@@ -141,10 +277,14 @@ public partial class MainWindow : Window
         Show();
         WindowState = WindowState.Normal;
         Activate();
+        CyberMotion.StartGridDrift(GridDriftTx, _fxEnabled);
+        if (_isRunning) _vuDecayTimer.Start();
     }
 
     private void ExitApplication()
     {
+        _vuDecayTimer.Stop();
+        CyberMotion.StopGridDrift(GridDriftTx);
         StopStreaming();
         if (_trayIcon != null)
         {
@@ -167,6 +307,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _vuDecayTimer.Stop();
+        CyberMotion.StopGridDrift(GridDriftTx);
         StopStreaming();
         if (_trayIcon != null)
         {
@@ -183,6 +325,8 @@ public partial class MainWindow : Window
         bool isOpen = EqBodyPanel.Visibility == Visibility.Visible;
         EqBodyPanel.Visibility = isOpen ? Visibility.Collapsed : Visibility.Visible;
         TxtEqArrow.Text = isOpen ? "▸" : "▾";
+        CyberMotion.AnimateRotate(EqArrowRotate, isOpen ? 90 : 0, _fxEnabled, 210);
+        if (!isOpen) CyberMotion.AnimatePanelReveal(EqBodyPanel, _fxEnabled, fromY: -8, durationMs: 220);
     }
 
     private void EqToggle_Changed(object sender, RoutedEventArgs e)
@@ -194,14 +338,15 @@ public partial class MainWindow : Window
         }
 
         TxtEqState.Text = _eqEnabled ? "فعال" : "خاموش";
-        TxtEqState.Foreground = new SolidColorBrush(_eqEnabled
-            ? WpfColor.FromRgb(52, 211, 153)
-            : WpfColor.FromRgb(107, 114, 128));
+        TxtEqState.SetResourceReference(TextBlock.ForegroundProperty, _eqEnabled ? "HudLime" : "HudMuted");
+        CyberMotion.AnimatePop(TxtEqState, _fxEnabled, 1.12, 180);
 
         if (_eqEnabled && EqBodyPanel.Visibility != Visibility.Visible)
         {
             EqBodyPanel.Visibility = Visibility.Visible;
             TxtEqArrow.Text = "▾";
+            CyberMotion.AnimateRotate(EqArrowRotate, 0, _fxEnabled, 210);
+            CyberMotion.AnimatePanelReveal(EqBodyPanel, _fxEnabled, fromY: -8, durationMs: 220);
         }
     }
 
@@ -212,7 +357,7 @@ public partial class MainWindow : Window
 
         float gain = (float)Math.Round(slider.Value, 1);
         _eqGains[band] = gain;
-        UpdateEqLabel(band, gain);
+        UpdateEqLabel(band, gain, pop: true);
         _equalizer?.SetBandGain(band, gain);
     }
 
@@ -230,6 +375,7 @@ public partial class MainWindow : Window
         };
 
         ApplyEqGains(values);
+        CyberMotion.AnimatePop(btn, _fxEnabled, 1.09, 170);
 
         if (preset != "Flat" && ChkEqEnabled.IsChecked != true)
         {
@@ -247,7 +393,7 @@ public partial class MainWindow : Window
             {
                 _eqGains[i] = values[i];
                 sliders[i].Value = values[i];
-                UpdateEqLabel(i, values[i]);
+                UpdateEqLabel(i, values[i], pop: true);
             }
         }
         finally
@@ -258,7 +404,7 @@ public partial class MainWindow : Window
         _equalizer?.SetAllGains(_eqGains);
     }
 
-    private void UpdateEqLabel(int band, float gain)
+    private void UpdateEqLabel(int band, float gain, bool pop = false)
     {
         TextBlock? label = band switch
         {
@@ -273,6 +419,9 @@ public partial class MainWindow : Window
 
         string sign = gain > 0.05f ? "+" : "";
         label.Text = $"{sign}{gain:0.#} dB";
+        label.SetResourceReference(TextBlock.ForegroundProperty,
+            Math.Abs(gain) >= 6f ? "HudYellow" : "HudCyan");
+        if (pop) CyberMotion.AnimatePop(label, _fxEnabled, 1.15, 160);
     }
 
 
@@ -283,6 +432,14 @@ public partial class MainWindow : Window
         bool isSender = RbSender.IsChecked == true;
         SenderPanel.Visibility = isSender ? Visibility.Visible : Visibility.Collapsed;
         ReceiverPanel.Visibility = isSender ? Visibility.Collapsed : Visibility.Visible;
+
+        if (TxtModeCode != null) TxtModeCode.Text = isSender ? "TX UPLINK" : "RX DOWNLINK";
+
+        if (IsLoaded)
+        {
+            CyberMotion.AnimatePanelReveal(isSender ? SenderPanel : ReceiverPanel, _fxEnabled, fromY: 10, durationMs: 250);
+            TriggerSandevistanPulse();
+        }
 
         if (!isSender)
         {
@@ -406,10 +563,13 @@ public partial class MainWindow : Window
     {
         if (string.IsNullOrWhiteSpace(TxtLocalIp.Text) || !IPAddress.TryParse(TxtLocalIp.Text, out _)) return;
 
+        int version = ++_copyResetVersion;
         Clipboard.SetText(TxtLocalIp.Text);
-        BtnCopyIp.Content = "کپی شد ✓";
+        BtnCopyIp.Content = "کپی شد";
+        CyberMotion.AnimatePop(BtnCopyIp, _fxEnabled, 1.09, 170);
         await Task.Delay(1400);
-        BtnCopyIp.Content = "کپی IP";
+        if (version == _copyResetVersion)
+            BtnCopyIp.Content = "کپی IP";
     }
 
     private async void BtnToggle_Click(object sender, RoutedEventArgs e)
@@ -794,11 +954,91 @@ public partial class MainWindow : Window
         if (!force && now - _lastVuUpdateTick < 33) return;
         _lastVuUpdateTick = now;
 
-        Dispatcher.BeginInvoke(() =>
+        _vuTargetPeak = Math.Clamp(level * 1.25f, 0f, 1f);
+        if (force && _vuTargetPeak <= 0.001f)
         {
-            double maxWidth = 340;
-            VuBar.Width = Math.Clamp(level * maxWidth * 1.35, 0, maxWidth);
-        });
+            Dispatcher.BeginInvoke(() =>
+            {
+                _vuDisplayLevel = 0f;
+                _vuPeakHold = 0f;
+                _vuPeakHoldTicks = 0;
+                RenderVuSegments(0f, 0f);
+            });
+        }
+    }
+
+    private void VuDecayTimer_Tick(object? sender, EventArgs e)
+    {
+        if (!_isWindowVisible)
+        {
+            _vuDecayTimer.Stop();
+            return;
+        }
+
+        float target = _isRunning ? _vuTargetPeak : 0f;
+        // Fast attack, smooth exponential decay
+        _vuDisplayLevel = target > _vuDisplayLevel
+            ? _vuDisplayLevel + (target - _vuDisplayLevel) * 0.72f
+            : _vuDisplayLevel * 0.80f;
+
+        if (_vuDisplayLevel < 0.005f) _vuDisplayLevel = 0f;
+        _vuTargetPeak *= 0.86f;
+
+        if (_vuDisplayLevel >= _vuPeakHold)
+        {
+            _vuPeakHold = _vuDisplayLevel;
+            _vuPeakHoldTicks = 14;
+        }
+        else if (_vuPeakHoldTicks > 0)
+        {
+            _vuPeakHoldTicks--;
+        }
+        else
+        {
+            _vuPeakHold = Math.Max(0f, _vuPeakHold - 0.032f);
+        }
+
+        RenderVuSegments(_vuDisplayLevel, _vuPeakHold);
+
+        if (!_isRunning && _vuDisplayLevel <= 0.001f && _vuPeakHold <= 0.001f)
+        {
+            _vuDecayTimer.Stop();
+        }
+    }
+
+    private void RenderVuSegments(float level, float peakHold)
+    {
+        int litCount = (int)Math.Round(level * VuSegmentCount);
+        int peakIndex = peakHold > 0.03f ? Math.Clamp((int)Math.Ceiling(peakHold * VuSegmentCount) - 1, 0, VuSegmentCount - 1) : -1;
+
+        for (int i = 0; i < VuSegmentCount; i++)
+        {
+            var seg = _vuSegments[i];
+            var scale = _vuSegmentScales[i];
+            if (seg == null) continue;
+
+            bool isLit = i < litCount;
+            bool isPeak = i == peakIndex;
+
+            if (isLit || isPeak)
+            {
+                string key = i >= 17 ? "HudCrimson" : (i >= 13 ? "HudYellow" : "HudCyan");
+                seg.SetResourceReference(Shape.FillProperty, key);
+                seg.Opacity = isLit ? 1.0 : 0.85;
+                scale.ScaleY = isLit ? 1.0 : 0.65;
+            }
+            else
+            {
+                seg.SetResourceReference(Shape.FillProperty, "HudVuDim");
+                seg.Opacity = 0.25;
+                scale.ScaleY = 0.55;
+            }
+        }
+
+        int pct = (int)Math.Clamp(Math.Round(peakHold * 100f), 0, 100);
+        TxtPeakReadout.Text = $"PK {pct:00}%";
+        TxtPeakReadout.SetResourceReference(TextBlock.ForegroundProperty,
+            pct >= 85 ? "HudCrimsonText" : (pct >= 65 ? "HudYellow" : "HudMuted"));
     }
 
     private void SetUiRunningState(bool running)
@@ -811,21 +1051,25 @@ public partial class MainWindow : Window
 
         if (running)
         {
-            BtnToggle.Content = "توقف";
-            BtnToggle.Background = new SolidColorBrush(WpfColor.FromRgb(239, 68, 68));
-            StatusDot.Fill = new SolidColorBrush(WpfColor.FromRgb(16, 185, 129));
+            BtnToggle.Content = "توقف استریم";
             if (_trayToggleItem != null) _trayToggleItem.Text = "توقف انتقال صدا";
-            if (_trayIcon != null) _trayIcon.Text = "LAN Audio Stream (فعال)";
+            if (_trayIcon != null) _trayIcon.Text = "GGSound (فعال)";
+            if (_isWindowVisible) _vuDecayTimer.Start();
         }
         else
         {
             string label = RbSender.IsChecked == true ? "شروع ارسال صدا" : "شروع دریافت صدا";
             BtnToggle.Content = label;
-            BtnToggle.Background = new SolidColorBrush(WpfColor.FromRgb(59, 130, 246));
-            StatusDot.Fill = new SolidColorBrush(WpfColor.FromRgb(107, 114, 128));
             TxtStatus.Text = "متوقف شد";
             if (_trayToggleItem != null) _trayToggleItem.Text = label;
-            if (_trayIcon != null) _trayIcon.Text = "LAN Audio Stream";
+            if (_trayIcon != null) _trayIcon.Text = "GGSound";
+        }
+
+        UpdateStatusAndEqBrushes();
+        if (IsLoaded)
+        {
+            CyberMotion.AnimatePop(BtnToggle, _fxEnabled, 1.04, 190);
+            TriggerSandevistanPulse();
         }
     }
 }

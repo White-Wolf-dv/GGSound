@@ -1,0 +1,87 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Edgerunners: Night City Dark (Default) -->
+    <Color x:Key="HudBgColor">#07080D</Color>
+    <Color x:Key="HudShellColor">#0A0C12</Color>
+    <Color x:Key="HudPanelColor">#0E121A</Color>
+    <Color x:Key="HudPanelElevColor">#141A25</Color>
+    <Color x:Key="HudInputColor">#0B0F17</Color>
+    <Color x:Key="HudBorderColor">#232C3D</Color>
+    <Color x:Key="HudBorderStrongColor">#384661</Color>
+
+    <Color x:Key="HudTextColor">#F3F6FB</Color>
+    <Color x:Key="HudTextStrongColor">#FFFFFF</Color>
+    <Color x:Key="HudMutedColor">#98A6BB</Color>
+
+    <Color x:Key="HudYellowColor">#FCEE0A</Color>
+    <Color x:Key="HudYellowInkColor">#07080D</Color>
+    <Color x:Key="HudCyanColor">#00F0FF</Color>
+    <Color x:Key="HudCyanInkColor">#041014</Color>
+    <Color x:Key="HudLimeColor">#00FF9F</Color>
+    <Color x:Key="HudLimeInkColor">#041014</Color>
+    <Color x:Key="HudCrimsonColor">#FF2A5F</Color>
+    <Color x:Key="HudCrimsonInkColor">#07080D</Color>
+    <Color x:Key="HudCrimsonTextColor">#FF5C85</Color>
+
+    <SolidColorBrush x:Key="HudBg" Color="{StaticResource HudBgColor}"/>
+    <SolidColorBrush x:Key="HudShell" Color="{StaticResource HudShellColor}"/>
+    <SolidColorBrush x:Key="HudPanel" Color="{StaticResource HudPanelColor}"/>
+    <SolidColorBrush x:Key="HudPanelElev" Color="{StaticResource HudPanelElevColor}"/>
+    <SolidColorBrush x:Key="HudInput" Color="{StaticResource HudInputColor}"/>
+    <SolidColorBrush x:Key="HudBorder" Color="{StaticResource HudBorderColor}"/>
+    <SolidColorBrush x:Key="HudBorderStrong" Color="{StaticResource HudBorderStrongColor}"/>
+
+    <SolidColorBrush x:Key="HudText" Color="{StaticResource HudTextColor}"/>
+    <SolidColorBrush x:Key="HudTextStrong" Color="{StaticResource HudTextStrongColor}"/>
+    <SolidColorBrush x:Key="HudMuted" Color="{StaticResource HudMutedColor}"/>
+
+    <SolidColorBrush x:Key="HudYellow" Color="{StaticResource HudYellowColor}"/>
+    <SolidColorBrush x:Key="HudYellowInk" Color="{StaticResource HudYellowInkColor}"/>
+    <SolidColorBrush x:Key="HudYellowSoft" Color="#1EFCEE0A"/>
+    <SolidColorBrush x:Key="HudCyan" Color="{StaticResource HudCyanColor}"/>
+    <SolidColorBrush x:Key="HudCyanInk" Color="{StaticResource HudCyanInkColor}"/>
+    <SolidColorBrush x:Key="HudCyanSoft" Color="#1F00F0FF"/>
+    <SolidColorBrush x:Key="HudLime" Color="{StaticResource HudLimeColor}"/>
+    <SolidColorBrush x:Key="HudLimeInk" Color="{StaticResource HudLimeInkColor}"/>
+    <SolidColorBrush x:Key="HudLimeSoft" Color="#1E00FF9F"/>
+    <SolidColorBrush x:Key="HudCrimson" Color="{StaticResource HudCrimsonColor}"/>
+    <SolidColorBrush x:Key="HudCrimsonInk" Color="{StaticResource HudCrimsonInkColor}"/>
+    <SolidColorBrush x:Key="HudCrimsonText" Color="{StaticResource HudCrimsonTextColor}"/>
+    <SolidColorBrush x:Key="HudCrimsonSoft" Color="#24FF2A5F"/>
+
+    <!-- Primary CTA & Active Controls (WCAG >= 4.5:1 verified) -->
+    <SolidColorBrush x:Key="HudCtaIdleBg" Color="#FCEE0A"/>
+    <SolidColorBrush x:Key="HudCtaIdleFg" Color="#07080D"/>
+    <SolidColorBrush x:Key="HudCtaIdleBorder" Color="#FCEE0A"/>
+    <SolidColorBrush x:Key="HudCtaRunBg" Color="#FF2A5F"/>
+    <SolidColorBrush x:Key="HudCtaRunFg" Color="#07080D"/>
+    <SolidColorBrush x:Key="HudCtaRunBorder" Color="#FF5C85"/>
+
+    <SolidColorBrush x:Key="HudModeActiveBg" Color="#00F0FF"/>
+    <SolidColorBrush x:Key="HudModeActiveFg" Color="#041014"/>
+    <SolidColorBrush x:Key="HudPresetActiveBg" Color="#FCEE0A"/>
+    <SolidColorBrush x:Key="HudPresetActiveFg" Color="#07080D"/>
+    <SolidColorBrush x:Key="HudHeaderAccentBg" Color="#FCEE0A"/>
+    <SolidColorBrush x:Key="HudHeaderStripeInk" Color="#0A0C12"/>
+    <SolidColorBrush x:Key="HudSectionBar" Color="#FCEE0A"/>
+    <SolidColorBrush x:Key="HudGridLine" Color="#1000F0FF"/>
+    <SolidColorBrush x:Key="HudScanline" Color="#0DFFFFFF"/>
+    <SolidColorBrush x:Key="HudShadowColorBrush" Color="#B0000000"/>
+    <SolidColorBrush x:Key="HudSliderTrack" Color="#2A354A"/>
+    <SolidColorBrush x:Key="HudVuDim" Color="#1B2333"/>
+    <SolidColorBrush x:Key="HudToggleOffBg" Color="#1F2736"/>
+    <SolidColorBrush x:Key="HudToggleOffKnob" Color="#98A6BB"/>
+    <SolidColorBrush x:Key="HudToggleOnBg" Color="#00F0FF"/>
+    <SolidColorBrush x:Key="HudToggleOnKnob" Color="#041014"/>
+    <SolidColorBrush x:Key="HudHeaderBarBg" Color="#0A0C12"/>
+    <SolidColorBrush x:Key="HudHeaderBarFg" Color="#F3F6FB"/>
+    <SolidColorBrush x:Key="HudHeaderBarMuted" Color="#98A6BB"/>
+    <SolidColorBrush x:Key="HudBadgeBg" Color="#1A00FF9F"/>
+    <SolidColorBrush x:Key="HudBadgeBorder" Color="#00FF9F"/>
+    <SolidColorBrush x:Key="HudBadgeFg" Color="#00FF9F"/>
+    <SolidColorBrush x:Key="HudStatusIdle" Color="#6F7F99"/>
+    <SolidColorBrush x:Key="HudShadow" Color="#AA000000"/>
+    <Color x:Key="HudOuterShadowColor">#000000</Color>
+    <SolidColorBrush x:Key="HudSweepPrimary" Color="#5500F0FF"/>
+    <SolidColorBrush x:Key="HudSweepSecondary" Color="#44FCEE0A"/>
+</ResourceDictionary>
